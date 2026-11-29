@@ -1,4 +1,5 @@
 import logging
+from sqlalchemy import text
 from fastapi import APIRouter, HTTPException
 from app.schemas.log_schema import (
     PerformanceCheckResponse,
@@ -8,7 +9,7 @@ from app.schemas.log_schema import (
 )
 from app.services.log_service import get_single_sources, get_aggregated_sources
 from app.core.exceptions import SourceNumberNotFoundError
-from app.api.v1.dependencies import SettingsDependency
+from app.api.v1.dependencies import SettingsDependency, SessionDependency
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -70,3 +71,18 @@ async def check_performance(settings: SettingsDependency):
         "execution_time_seconds": total_time,
         "results": formatted_results,
     }
+
+
+@router.get("/db-check")
+async def check_db_connection(session: SessionDependency):
+    logger.info("Checking database connection")
+    try:
+        result = await session.execute(text("SELECT 1"))
+        db_value = result.scalar()
+        return {"db_connected": db_value}
+    except ConnectionRefusedError as e:
+        logger.error(f"Database check failed: {e}")
+        raise HTTPException(
+            status_code=503,
+            detail="The database is temporarily unavailable. Please try your request again later.",
+        )
