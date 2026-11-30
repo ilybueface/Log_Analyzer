@@ -2,9 +2,7 @@ black
 fastapi[all]==0.115.4
 uvicorn[standard]==0.32.0
 ruff==0.7.3
-sqlalchemy[asyncio]==2.0.36
-asyncpg==0.30.0
+asyncpg
 alembic==1.13.3
 pydantic-settings
 sqlalchemy[asyncio]
-asyncpg
