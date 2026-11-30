@@ -5,4 +5,4 @@ ruff==0.7.3
 asyncpg
 alembic==1.13.3
 pydantic-settings
-sqlalchemy[asyncio]
+sqlalchemy[asyncio]>=2.0.43
