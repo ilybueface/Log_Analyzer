@@ -5,6 +5,7 @@ from sqlalchemy.dialects.postgresql import INET
 from app.core.database import Base
 from app.core.enums import LogSource
 
+
 class SecurityLog(Base):
     __tablename__ = "security_logs"
 
