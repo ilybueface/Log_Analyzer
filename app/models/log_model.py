@@ -1,17 +1,68 @@
-from sqlalchemy import DateTime
+from sqlalchemy import (
+    DateTime,
+    ForeignKey,
+    String,
+    SmallInteger,
+    UniqueConstraint,
+    CheckConstraint,
+)
 from datetime import datetime
+from sqlalchemy.ext.mutable import MutableDict
 from sqlalchemy.orm import Mapped, mapped_column
-from sqlalchemy.dialects.postgresql import INET
+from sqlalchemy.dialects.postgresql import INET, JSONB
 from app.core.database import Base
+from typing import Optional
 from app.core.enums import LogSource
 
 
-class SecurityLog(Base):
-    __tablename__ = "security_logs"
+class Organisation(Base):
+    __tablename__ = "organisations"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    ip: Mapped[str] = mapped_column(INET)
+    name: Mapped[str]
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    organisation_id: Mapped[int] = mapped_column(ForeignKey("organisations.id"))
+    email: Mapped[str] = mapped_column(String(128), index=True)
+
+    __table_args__ = (
+        UniqueConstraint(
+            "organisation_id", "email", name="uq_users_organisation_id_email"
+        ),
+    )
+
+
+class LogEvent(Base):
+    __tablename__ = "log_events"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    organisation_id: Mapped[int] = mapped_column(
+        ForeignKey("organisations.id", ondelete="CASCADE")
+    )
     event_time: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-    status_code: Mapped[int | None]
+
     source: Mapped[LogSource]
+    level: Mapped[str] = mapped_column(String(16), index=True)
+
+    ip: Mapped[str] = mapped_column(INET)
+    http_method: Mapped[Optional[str]] = mapped_column(String(10))
+    request_path: Mapped[Optional[str]] = mapped_column(String(2048))
+    status_code: Mapped[Optional[int]] = mapped_column(SmallInteger)
+
     original_string: Mapped[str]
+    message: Mapped[str]
+
+    meta: Mapped[dict] = mapped_column(
+        MutableDict.as_mutable(JSONB), default=dict, server_default="{}"
+    )
+
+    __table_args__ = (
+        CheckConstraint(
+            "level IN ('DEBUG', 'INFO', 'WARN', 'ERROR', 'CRITICAL')",
+            name="ck_log_events_level",
+        ),
+    )

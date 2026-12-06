@@ -1,6 +1,6 @@
 import asyncio
 from logging.config import fileConfig
-from app.models.log_model import SecurityLog
+from app.models.log_model import Organisation, User, LogEvent  # noqa: F401
 from app.core.database import Base
 from app.core.config import settings
 from sqlalchemy import pool
