@@ -8,7 +8,7 @@ from sqlalchemy import (
 )
 from datetime import datetime
 from sqlalchemy.ext.mutable import MutableDict
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.dialects.postgresql import INET, JSONB
 from app.core.database import Base
 from typing import Optional
@@ -20,13 +20,30 @@ class Organisation(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str]
+    user: Mapped[list["User"]] = relationship(
+        back_populates="organisation",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        lazy="raise",
+    )
+    logevent: Mapped[list["LogEvent"]] = relationship(
+        back_populates="organisation",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        lazy="raise",
+    )
 
 
 class User(Base):
     __tablename__ = "users"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    organisation_id: Mapped[int] = mapped_column(ForeignKey("organisations.id"))
+    organisation_id: Mapped[int] = mapped_column(
+        ForeignKey("organisations.id", ondelete="CASCADE")
+    )
+    organisation: Mapped["Organisation"] = relationship(
+        back_populates="user", lazy="raise"
+    )
     email: Mapped[str] = mapped_column(String(128), index=True)
 
     __table_args__ = (
@@ -42,6 +59,9 @@ class LogEvent(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     organisation_id: Mapped[int] = mapped_column(
         ForeignKey("organisations.id", ondelete="CASCADE")
+    )
+    organisation: Mapped["Organisation"] = relationship(
+        back_populates="logevent", lazy="raise"
     )
     event_time: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
