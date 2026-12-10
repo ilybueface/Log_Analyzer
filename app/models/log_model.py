@@ -19,7 +19,7 @@ class Organisation(Base):
     __tablename__ = "organisations"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    name: Mapped[str]
+    name: Mapped[str] = mapped_column(unique=True)
     user: Mapped[list["User"]] = relationship(
         back_populates="organisation",
         cascade="all, delete-orphan",
