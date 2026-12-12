@@ -1,8 +1,10 @@
-FROM python:3.14
+FROM python:3.14-slim
 WORKDIR /app
-COPY requirements.txt .
-RUN pip install -r requirements.txt
-COPY app .
 RUN useradd --create-home appuser
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY ./app ./app
+COPY ./alembic ./alembic
+COPY ./alembic.ini ./alembic.ini
 USER appuser
-CMD ["fastapi", "run", "manage.py", "--port", "8000"]
+CMD ["fastapi", "run", "app/manage.py", "--port", "8000"]
