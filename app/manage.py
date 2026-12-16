@@ -1,10 +1,11 @@
 from fastapi import FastAPI
-from app.api.v1.endpoints.logs import router
+from app.api.v1.endpoints.logs import router, db_router
 from app.core.config import settings
 
 app = FastAPI()
 
 app.include_router(router)
+app.include_router(db_router)
 
 
 if __name__ == "__main__":
