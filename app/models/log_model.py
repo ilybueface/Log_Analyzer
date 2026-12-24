@@ -74,7 +74,7 @@ class LogEvent(Base):
     status_code: Mapped[Optional[int]] = mapped_column(SmallInteger)
 
     original_string: Mapped[str]
-    message: Mapped[str]
+    raw_message: Mapped[Optional[str]]
 
     meta: Mapped[dict] = mapped_column(
         MutableDict.as_mutable(JSONB), default=dict, server_default="{}"
