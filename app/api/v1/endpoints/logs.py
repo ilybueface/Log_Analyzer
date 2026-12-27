@@ -7,11 +7,12 @@ from sqlalchemy.exc import (
     TimeoutError as SQLAlchemyTimeoutError,
 )
 from app.api.v1.dependencies import SessionDependency
+from app.repositories.log import get_log_by_id
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/performance", tags=["sources"])
+router = APIRouter(prefix="/log", tags=["sources"])
 db_router = APIRouter()
 
 
@@ -35,10 +36,17 @@ async def check_db_connection(session: SessionDependency):
             detail="The service took too long to respond. Please try your request again later.",
         )
     except OSError:
-        logger.exception(
-            "Healthcheck failed due to network error"
-        )
+        logger.exception("Healthcheck failed due to network error")
         raise HTTPException(
             status_code=503,
             detail="Service temporarily unavailable due to a network error. Please try again later.",
         )
+
+
+@router.get("/{log_id}")
+async def read_log(log_id: int, session: SessionDependency):
+    logger.info("Searching log_event id")
+    log = await get_log_by_id(session, log_id)
+    if log is None:
+        raise HTTPException(status_code=404, detail="Log not found")
+    return log
