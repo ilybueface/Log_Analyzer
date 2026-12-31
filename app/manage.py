@@ -1,6 +1,6 @@
 import asyncio
 from fastapi import FastAPI
-from app.api.v1.endpoints.logs import router, db_router, logger
+from app.api.v1.endpoints.logs import router, db_router, logger, register_router
 from app.core.config import settings
 from fastapi import Request
 from fastapi.responses import JSONResponse
@@ -35,6 +35,7 @@ async def db_unavailable_handler(request: Request, exc: Exception):
 
 app.include_router(router)
 app.include_router(db_router)
+app.include_router(register_router)
 
 
 if __name__ == "__main__":
